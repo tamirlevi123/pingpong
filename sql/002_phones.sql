@@ -1,14 +1,6 @@
 -- Players' phone numbers, so the coach can send each player their link on WhatsApp.
--- Only the coach link can read or change them.
+-- Only the coach link can read them. The numbers themselves are added in the SQL Editor, not in this file.
 alter table players add column if not exists phone text;
-
-create or replace function set_phone(coach text, k text, ph text default '') returns boolean
-language plpgsql security definer set search_path = public as $$
-begin
-  if not is_coach(coach) then raise exception 'not coach'; end if;
-  update players set phone = nullif(regexp_replace(coalesce(ph, ''), '[^0-9+]', '', 'g'), '') where key = k;
-  return true;
-end $$;
 
 create or replace function get_data(p text default '', coach text default '') returns json
 language plpgsql stable security definer set search_path = public as $$
@@ -29,5 +21,4 @@ begin
       else '{}'::json end);
 end $$;
 
-grant execute on function set_phone(text, text, text) to anon;
 select 'ready' as status;

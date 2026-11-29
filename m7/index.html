@@ -117,11 +117,11 @@ footer a{color:var(--blue2)}
 .mecard .nm{font-size:22px;font-weight:800}.mecard .k{font-size:14px;color:var(--mute)}.mecard .k{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px}.mecard .k b{font-size:28px;line-height:1.1;color:var(--ink);font-weight:800}
 .mecard .k.none{grid-column:1/-1;font-size:15px}
 .links{display:grid;gap:10px}
-.plink{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,9.5em) auto auto;gap:8px;align-items:center;font-size:15px}
+.plink{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;font-size:15px}
 .plink input{font:15px Rubik,sans-serif;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);direction:ltr;text-align:left;width:100%}
 .wa{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:10px;background:#1a8f4a;color:#fff;font:500 15px Rubik,sans-serif;text-decoration:none;white-space:nowrap}
 .wa:focus-visible{outline:3px solid var(--ball);outline-offset:2px}.wa svg{width:16px;height:16px;flex:none}
-@media(max-width:520px){.plink{grid-template-columns:minmax(0,1fr) auto auto}.plink .nm2{grid-column:1/-1;font-weight:500}}.links label{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px}
+.links label{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px}
 .links input{font:13px Rubik,sans-serif;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);direction:ltr}
 .addr{display:inline-flex;align-items:center;gap:4px;color:var(--blue2);font-size:14px;text-decoration:none;min-height:32px}
 .addr:hover{text-decoration:underline}.addr svg{flex:none;width:14px;height:14px}
@@ -155,7 +155,7 @@ let P='',COACH='';
 // Supabase project (the publishable key is meant to be public; the tables are closed and only the functions are open)
 const SB_URL='https://yrnvgdjeoxzcadyoqkmr.supabase.co', SB_KEY='sb_publishable_AolzGHINR2F6YxJizCqJJg_grFM8avp';
 const API={getData:(p,c)=>['get_data',{p,coach:c}],setAvail:(p,g,s)=>['set_avail',{p,g,s}],
-  setLineup:(c,g,n)=>['set_lineup',{coach:c,g,names:n}],setGameDate:(c,g,d,t)=>['set_game_date',{coach:c,g,d,t}],setPhone:(c,k,ph)=>['set_phone',{coach:c,k,ph}]};
+  setLineup:(c,g,n)=>['set_lineup',{coach:c,g,names:n}],setGameDate:(c,g,d,t)=>['set_game_date',{coach:c,g,d,t}]};
 const call=(fn,...a)=>{const [f,body]=API[fn](...a);const h={'Content-Type':'application/json',apikey:SB_KEY};
   if(SB_KEY.startsWith('eyJ'))h.Authorization='Bearer '+SB_KEY;
   return fetch(SB_URL.replace(/\/$/,'')+'/rest/v1/rpc/'+f,{method:'POST',headers:h,body:JSON.stringify(body)})
@@ -285,7 +285,7 @@ function renderCoach(){
       ${lineupLine(g.id)}</article>`;
   });
   h+=res.stats;
-  if(S.players.length) h+=`<h2>שליחת קישורים לשחקנים</h2><div class="note links">${S.players.map(p=>{const u=location.origin+location.pathname+'?p='+encodeURIComponent(p.key);return `<div class="plink"><span class="nm2">${esc(p.name)}</span><input type="tel" inputmode="tel" id="ph-${esc(p.key)}" data-ph="${esc(p.key)}" value="${esc(p.phone||'')}" placeholder="טלפון" aria-label="טלפון של ${esc(p.name)}"><a class="wa" href="${esc(waHref(p))}" target="_blank" rel="noopener">${WAI}וואטסאפ</a><button class="btn ghost" data-copy="${esc(u)}">העתקה</button></div>`}).join('')}<div class="hint" style="margin:0">רשמו טלפון פעם אחת והוא נשמר. "וואטסאפ" פותח צ'אט עם השחקן והודעה מוכנה – רק ללחוץ שלח. בלי טלפון, וואטסאפ ייתן לבחור איש קשר.</div></div>`;
+  if(S.players.length) h+=`<h2>שליחת קישורים לשחקנים</h2><div class="note links">${S.players.map(p=>{const u=location.origin+location.pathname+'?p='+encodeURIComponent(p.key);return `<div class="plink"><span class="nm2">${esc(p.name)}</span><a class="wa" href="${esc(waHref(p))}" target="_blank" rel="noopener">${WAI}וואטסאפ</a><button class="btn ghost" data-copy="${esc(u)}">העתקה</button></div>`}).join('')}<div class="hint" style="margin:0">"וואטסאפ" פותח צ'אט עם השחקן והודעה מוכנה עם הקישור שלו – רק ללחוץ שלח.</div></div>`;
   return h;
 }
 
@@ -317,10 +317,6 @@ app.addEventListener('click',e=>{
     S.lineups={...S.lineups,[gid]:lp};render();save(call('setLineup',COACH,gid,lp));}
   else if(b.dataset.edit){S.editing=S.editing===b.dataset.edit?null:b.dataset.edit;render();}
 });
-app.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.ph;if(!k)return;
-  const ph=e.target.value.trim();S.players=S.players.map(p=>p.key===k?{...p,phone:ph}:p);
-  const a=e.target.parentElement.querySelector('.wa');const p=S.players.find(x=>x.key===k);if(a&&p)a.href=waHref(p);
-  save(call('setPhone',COACH,k,ph));});
 app.addEventListener('submit',e=>{
   e.preventDefault();
   if(e.target.dataset.ef){const gid=e.target.dataset.ef,f=e.target;const d=f.d.value,t=f.t.value;S.editing=null;
