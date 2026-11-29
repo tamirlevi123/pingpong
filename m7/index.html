@@ -252,7 +252,7 @@ function renderResults(){
   let st='';
   if(rows.length) st=`<h2>שחקני M7 · יחידים</h2><table class="stats"><thead><tr><th>שחקן</th><th class="num">משחקים</th><th class="num">ניצחונות–הפסדים</th><th class="num">מערכות</th></tr></thead><tbody>${rows.map(([n,o])=>`<tr class="${isMe(n)?'mine':''}"><td>${esc(n)}</td><td class="num">${o.g.size}</td><td class="num">${o.l}–${o.w}</td><td class="num">${o.sl}–${o.sw}</td></tr>`).join('')}</tbody></table>`;
   const m=meOn()&&rec[S.me];
-  const card=meOn()?`<div class="note mecard">${m?`<span class="k"><b>${m.g.size}</b>משחקים</span><span class="k"><b style="direction:ltr;unicode-bidi:isolate">${m.l}–${m.w}</b>ניצ–הפ</span><span class="k"><b style="direction:ltr;unicode-bidi:isolate">${m.sl}–${m.sw}</b>מערכות</span>`:'<span class="k none">עוד לא שיחקת העונה</span>'}</div>`:'';
+  const card=meOn()?`<div class="note mecard">${m?`<span class="k"><b>${m.g.size}</b>התמודדויות</span><span class="k"><b style="direction:ltr;unicode-bidi:isolate">${m.l}–${m.w}</b>ניצ–הפ</span><span class="k"><b style="direction:ltr;unicode-bidi:isolate">${m.sl}–${m.sw}</b>מערכות</span>`:'<span class="k none">עוד לא שיחקת העונה</span>'}</div>`:'';
   return {games:card+h,stats:st,roster:Object.keys(rec)};
 }
 
