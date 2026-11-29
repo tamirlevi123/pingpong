@@ -116,7 +116,12 @@ footer a{color:var(--blue2)}
 .mecard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border:2px solid var(--ball);text-align:center}
 .mecard .nm{font-size:22px;font-weight:800}.mecard .k{font-size:14px;color:var(--mute)}.mecard .k{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px}.mecard .k b{font-size:28px;line-height:1.1;color:var(--ink);font-weight:800}
 .mecard .k.none{grid-column:1/-1;font-size:15px}
-.links{display:grid;gap:8px}.links label{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px}
+.links{display:grid;gap:10px}
+.plink{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;font-size:15px}
+.plink input{font:15px Rubik,sans-serif;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);direction:ltr;text-align:left;width:100%}
+.wa{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:10px;background:#1a8f4a;color:#fff;font:500 15px Rubik,sans-serif;text-decoration:none;white-space:nowrap}
+.wa:focus-visible{outline:3px solid var(--ball);outline-offset:2px}.wa svg{width:16px;height:16px;flex:none}
+.links label{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px}
 .links input{font:13px Rubik,sans-serif;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);direction:ltr}
 .addr{display:inline-flex;align-items:center;gap:4px;color:var(--blue2);font-size:14px;text-decoration:none;min-height:32px}
 .addr:hover{text-decoration:underline}.addr svg{flex:none;width:14px;height:14px}
@@ -164,6 +169,10 @@ const HALLS={"מכבי זאב זכרון יעקב":"רחוב הברושים 20, 
   "מכבי כפר קרע":"ס׳לאח א-דין 82, כפר קרע","טנ''ש 2007 נתניה":"רבי עקיבא 36, נתניה"};
 function hallOf(g){return HALLS[String(g.home||'').replace(/\s+M\d+$/,'').trim()]||''}
 const PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
+function waPhone(ph){let d=String(ph||'').replace(/[^0-9+]/g,'');if(!d)return'';if(d.startsWith('+'))return d.slice(1);if(d.startsWith('00'))return d.slice(2);if(d.startsWith('0'))return '972'+d.slice(1);return d}
+function waMsg(name,url){return `היי ${name}, זה הקישור האישי שלך לדף של מכבי זכרון M7. שם מסמנים לכל משחק אם רוצים לשחק, ורואים תוצאות והרכבים:\n${url}\nאין צורך בהרשמה – פשוט לפתוח את הקישור.`}
+function waHref(p){const url=location.origin+location.pathname+'?p='+encodeURIComponent(p.key);const n=waPhone(p.phone);return 'https://wa.me/'+(n||'')+'?text='+encodeURIComponent(waMsg(p.name,url))}
+const WAI='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function isOurs(t){return String(t||'').includes(ME)}
 function gameInfo(g){
@@ -276,7 +285,7 @@ function renderCoach(){
       ${lineupLine(g.id)}</article>`;
   });
   h+=res.stats;
-  if(S.players.length) h+=`<h2>קישור אישי לכל שחקן</h2><div class="note links">${S.players.map(p=>{const u=location.origin+location.pathname+'?p='+encodeURIComponent(p.key);return `<label><span>${esc(p.name)}</span><input readonly value="${esc(u)}" aria-label="קישור ל${esc(p.name)}"><button class="btn ghost" data-copy="${esc(u)}">העתקה</button></label>`}).join('')}<div class="hint" style="margin:0">שלחו לכל שחקן את הקישור שלו – בלי הרשמה ובלי סיסמה. שחקן חדש? בקשו מ-Claude להוסיף אותו.</div></div>`;
+  if(S.players.length) h+=`<h2>שליחת קישורים לשחקנים</h2><div class="note links">${S.players.map(p=>{const u=location.origin+location.pathname+'?p='+encodeURIComponent(p.key);return `<div class="plink"><span class="nm2">${esc(p.name)}</span><a class="wa" href="${esc(waHref(p))}" target="_blank" rel="noopener">${WAI}וואטסאפ</a><button class="btn ghost" data-copy="${esc(u)}">העתקה</button></div>`}).join('')}<div class="hint" style="margin:0">"וואטסאפ" פותח צ'אט עם השחקן והודעה מוכנה עם הקישור שלו – רק ללחוץ שלח.</div></div>`;
   return h;
 }
 
@@ -297,8 +306,9 @@ app.addEventListener('click',e=>{
     if(row && !e.target.closest('.pop')){S.openRow=S.openRow===row.dataset.row?null:row.dataset.row;render();return}
     if(!row && S.openRow){S.openRow=null;render()}}
   const b=e.target.closest('button'); if(!b||b.disabled) return;
-  if(b.dataset.copy){const u=b.dataset.copy,inp=b.previousElementSibling;const done=()=>{b.textContent='הועתק';setTimeout(()=>b.textContent='העתקה',1500)};
-    try{navigator.clipboard.writeText(u).then(done,()=>{inp.select();try{document.execCommand('copy');done()}catch(_){}})}catch(_){inp.select();try{document.execCommand('copy');done()}catch(__){}}return}
+  if(b.dataset.copy){const u=b.dataset.copy,inp=null;const done=()=>{b.textContent='הועתק';setTimeout(()=>b.textContent='העתקה',1500)};
+    const fb=()=>{const t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(_){}t.remove()};
+    try{navigator.clipboard.writeText(u).then(done,fb)}catch(_){fb()}return}
   if(b.dataset.g&&b.dataset.v){const gid=b.dataset.g,v=myStatus(gid)===b.dataset.v?'':b.dataset.v;
     const m={...(S.avail[S.myKey]||{})};if(v)m[gid]=v;else delete m[gid];S.avail={...S.avail,[S.myKey]:m};render();
     save(call('setAvail',P,gid,v));}
@@ -322,7 +332,7 @@ function load(){
   call('getData',P,COACH).then(txt=>{const d=JSON.parse(txt);
     Object.assign(S,{games:d.games.filter(g=>isOurs(g.home)||isOurs(g.away)),avail:d.avail||{},lineups:d.lineups||{},players:d.players||[],me:d.me,myKey:d.myKey,isCoach:d.isCoach,url:d.url,loaded:true});
     if(S.err==='אין חיבור, מנסה שוב…')S.err='';
-    if(!app.contains(document.activeElement)||document.activeElement===document.body)render();else if(!S.editing)render();
+    const ae=document.activeElement;if(!(ae&&app.contains(ae)&&ae.matches('input,textarea')))render();
   }).catch(()=>{S.err='אין חיבור, מנסה שוב…';render()}).finally(()=>busy=false);
 }
 render();
