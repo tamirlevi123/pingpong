@@ -117,8 +117,10 @@ footer a{color:var(--blue2)}
 .mecard .nm{font-size:22px;font-weight:800}.mecard .k{font-size:14px;color:var(--mute)}.mecard .k{display:inline-flex;gap:6px;align-items:baseline}.mecard .k b{font-size:20px;color:var(--ink)}
 .links{display:grid;gap:8px}.links label{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px}
 .links input{font:13px Rubik,sans-serif;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);direction:ltr}
+.addr{display:inline-flex;align-items:center;gap:4px;color:var(--blue2);font-size:14px;text-decoration:none;min-height:32px}
+.addr:hover{text-decoration:underline}.addr svg{flex:none;width:14px;height:14px}
 .empty{text-align:center;color:var(--mute);padding:30px 10px}
-@media(max-width:420px){.card{grid-template-columns:60px minmax(0,1fr);gap:4px 10px}.date b{font-size:24px}header svg{width:84px}}
+@media(max-width:420px){.card{grid-template-columns:60px minmax(0,1fr);gap:4px 10px}.date b{font-size:21px}header svg{width:84px}}
 @media(prefers-reduced-motion:no-preference){#ball{animation:bounce 1.6s ease-in-out infinite}@keyframes bounce{50%{transform:translateY(-14px)}}}
 </style>
 </head>
@@ -156,6 +158,11 @@ const meOn=()=>!!S.me&&!S.isCoach;
 const isMe=n=>meOn()&&n===S.me;
 const nm=n=>isMe(n)?`<span class="meN">${esc(n)}</span>`:esc(n);
 
+// Home halls, from the club pages on tttm.co.il (/c/49, /c/29, /c/198, /c/51)
+const HALLS={"מכבי זאב זכרון יעקב":"רחוב הברושים 20, זכרון יעקב","מכבי מתנ''ס כפר יונה":"רחוב ההדרים, כפר יונה",
+  "מכבי כפר קרע":"ס׳לאח א-דין 82, כפר קרע","טנ''ש 2007 נתניה":"רבי עקיבא 36, נתניה"};
+function hallOf(g){return HALLS[String(g.home||'').replace(/\s+M\d+$/,'').trim()]||''}
+const PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function isOurs(t){return String(t||'').includes(ME)}
 function gameInfo(g){
@@ -179,7 +186,7 @@ function past(){const t=today();return S.games.filter(g=>gameInfo(g).played||(g.
 function header(g){
   const gi=gameInfo(g);
   return `${dateBox(g)}<div class="vs">${gi.home?'זכרון M7 נגד ':'זכרון M7 אצל '}${esc(short(gi.opp))}</div>
-  <div class="meta"><span class="tag ${gi.home?'home':''}">${gi.home?'בית':'חוץ'}</span>${g.date?'':`<span>שעה משוערת ${esc(g.time||'')}</span>`}</div>`;
+  <div class="meta"><span class="tag ${gi.home?'home':''}">${gi.home?'בית':'חוץ'}</span>${hallOf(g)?`<a class="addr" href="https://waze.com/ul?q=${encodeURIComponent(hallOf(g))}&navigate=yes" target="_blank" rel="noopener" title="ניווט ב-Waze">${PIN}${esc(hallOf(g))}</a>`:''}${g.date?'':`<span>שעה משוערת ${esc(g.time||'')}</span>`}</div>`;
 }
 function lineupLine(gid){
   const lp=lineup(gid);
