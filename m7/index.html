@@ -145,7 +145,7 @@ const S={games:[],avail:{},lineups:{},players:[],me:'',myKey:'',isCoach:false,ur
 const app=document.getElementById('app');
 let P='',COACH='';
 // Supabase project (the publishable key is meant to be public; the tables are closed and only the functions are open)
-const SB_URL='__SB_URL__', SB_KEY='__SB_KEY__';
+const SB_URL='https://yrnvgdjeoxzcadyoqkmr.supabase.co', SB_KEY='sb_publishable_AolzGHINR2F6YxJizCqJJg_grFM8avp';
 const API={getData:(p,c)=>['get_data',{p,coach:c}],setAvail:(p,g,s)=>['set_avail',{p,g,s}],
   setLineup:(c,g,n)=>['set_lineup',{coach:c,g,names:n}],setGameDate:(c,g,d,t)=>['set_game_date',{coach:c,g,d,t}]};
 const call=(fn,...a)=>{const [f,body]=API[fn](...a);const h={'Content-Type':'application/json',apikey:SB_KEY};
