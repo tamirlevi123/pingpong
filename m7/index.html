@@ -113,8 +113,9 @@ footer a{color:var(--blue2)}
 .rub.mine{background:color-mix(in srgb,var(--ball) 12%,transparent);font-size:15px}
 .stats tr.mine td{font-weight:800;font-size:17px;background:color-mix(in srgb,var(--ball) 16%,transparent)}
 #role.me{font-size:20px;font-weight:700;opacity:1}
-.mecard{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;border:2px solid var(--ball)}
-.mecard .nm{font-size:22px;font-weight:800}.mecard .k{font-size:14px;color:var(--mute)}.mecard .k{display:inline-flex;gap:6px;align-items:baseline}.mecard .k b{font-size:20px;color:var(--ink)}
+.mecard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border:2px solid var(--ball);text-align:center}
+.mecard .nm{font-size:22px;font-weight:800}.mecard .k{font-size:14px;color:var(--mute)}.mecard .k{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px}.mecard .k b{font-size:28px;line-height:1.1;color:var(--ink);font-weight:800}
+.mecard .k.none{grid-column:1/-1;font-size:15px}
 .links{display:grid;gap:8px}.links label{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px}
 .links input{font:13px Rubik,sans-serif;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);direction:ltr}
 .addr{display:inline-flex;align-items:center;gap:4px;color:var(--blue2);font-size:14px;text-decoration:none;min-height:32px}
@@ -217,7 +218,7 @@ function setsWon(s,home){let w=0,l=0;String(s||'').split(/\s+/).forEach(x=>{cons
 function ourPlayers(g){const gi=gameInfo(g);return (gi.home?g.hp:g.ap)||[]}
 function renderResults(){
   const p=past();
-  if(!p.length) return {games:meOn()?`<div class="note mecard"><span class="nm">${esc(S.me)}</span></div>`:'',stats:'',roster:[]};
+  if(!p.length) return {games:'',stats:'',roster:[]};
   // per-player singles record for our side
   const rec={};
   p.forEach(g=>{const gi=gameInfo(g);if(!Array.isArray(g.rub))return;
@@ -251,7 +252,7 @@ function renderResults(){
   let st='';
   if(rows.length) st=`<h2>שחקני M7 · יחידים</h2><table class="stats"><thead><tr><th>שחקן</th><th class="num">משחקים</th><th class="num">ניצחונות–הפסדים</th><th class="num">מערכות</th></tr></thead><tbody>${rows.map(([n,o])=>`<tr class="${isMe(n)?'mine':''}"><td>${esc(n)}</td><td class="num">${o.g.size}</td><td class="num">${o.l}–${o.w}</td><td class="num">${o.sl}–${o.sw}</td></tr>`).join('')}</tbody></table>`;
   const m=meOn()&&rec[S.me];
-  const card=meOn()?`<div class="note mecard"><span class="nm">${esc(S.me)}</span>${m?`<span class="k"><b>${m.g.size}</b>משחקים</span><span class="k"><b style="direction:ltr;unicode-bidi:isolate">${m.l}–${m.w}</b>ניצחונות–הפסדים</span><span class="k"><b style="direction:ltr;unicode-bidi:isolate">${m.sl}–${m.sw}</b>מערכות</span>`:'<span class="k">עוד לא שיחקת העונה</span>'}</div>`:'';
+  const card=meOn()?`<div class="note mecard">${m?`<span class="k"><b>${m.g.size}</b>משחקים</span><span class="k"><b style="direction:ltr;unicode-bidi:isolate">${m.l}–${m.w}</b>ניצ–הפ</span><span class="k"><b style="direction:ltr;unicode-bidi:isolate">${m.sl}–${m.sw}</b>מערכות</span>`:'<span class="k none">עוד לא שיחקת העונה</span>'}</div>`:'';
   return {games:card+h,stats:st,roster:Object.keys(rec)};
 }
 
