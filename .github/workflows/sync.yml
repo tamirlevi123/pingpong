@@ -1,0 +1,22 @@
+name: Daily results sync
+
+# Reads fixtures and results from tttm.co.il and updates the Supabase database.
+on:
+  schedule:
+    - cron: "17 3 * * *"   # every day at 03:17 UTC (05:17/06:17 in Israel)
+  workflow_dispatch:        # "Run workflow" button on the Actions tab
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Sync from tttm.co.il
+        env:
+          SUPABASE_URL: https://yrnvgdjeoxzcadyoqkmr.supabase.co
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: python3 sync/sync.py --write
